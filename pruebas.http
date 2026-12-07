@@ -1,0 +1,40 @@
+### Archivo para el cliente HTTP de IntelliJ IDEA (tambien sirve como lista de URLs para Postman)
+### Todo se prueba por el GATEWAY (8080). Orden de arranque: Discovery -> Listar -> Buscar -> Gateway
+
+### 1) Listar todos
+GET http://localhost:8080/api/employee/
+
+### 2) Info de un empleado
+GET http://localhost:8080/api/employee/201
+
+### 3) Registrar empleado
+POST http://localhost:8080/api/employee
+Content-Type: application/json
+
+{
+  "id": 210,
+  "firstName": "Jean",
+  "lastName": "Picard",
+  "jobID": { "id": "FI_ACCOUNT" },
+  "email": "JPICARD",
+  "phoneNumber": "515.124.4567"
+}
+
+### 4) Listar ordenado ASC (firstname | lastname | jobtitle)
+GET http://localhost:8080/api/employee_plus/list_orderby/firstname
+
+### 5) Buscar por letra inicial + orden DESC (letra mayuscula o minuscula)
+GET http://localhost:8080/api/employee_plus/filter_word_and_orderby/B/firstname
+
+### 5b) Misma busqueda con minuscula
+GET http://localhost:8080/api/employee_plus/filter_word_and_orderby/b/firstname
+
+### --- Pruebas directas a cada microservicio (sin Gateway) ---
+### Listar (8074)
+GET http://localhost:8074/rh/empleado/ordenarpor/firstname
+
+### Buscar (8044)
+GET http://localhost:8044/rh/filtrarempleado/B/firstname
+
+### Rutas registradas en el Gateway
+GET http://localhost:8080/actuator/gateway/routes

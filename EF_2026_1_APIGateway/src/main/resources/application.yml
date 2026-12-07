@@ -1,0 +1,100 @@
+server:
+  port: 8080                         # [EXAMEN] Puerto del Gateway (Seccion C del enunciado)
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:                     # (Spring Cloud 2025.x: las rutas van bajo spring.cloud.gateway.server.webflux)
+          routes:
+            # Anatomia de una ruta:
+            #   id         -> nombre libre (unico)
+            #   uri        -> lb://<spring.application.name del microservicio>  (lb = busca en Eureka)
+            #   predicates -> CUANDO aplica (ruta + metodo HTTP)
+            #   filters    -> COMO se reescribe la ruta hacia el microservicio
+            # En yml el "${grupo}" del RewritePath se escribe con barra: $\{grupo}
+
+            # 1) GET /api/employee/  ->  service-employee-hr  GET /rh/empleado/
+            - id: employee-listar
+              uri: lb://service-employee-hr
+              predicates:
+                - Path=/api/employee           # (tambien acepta la barra final: /api/employee/)
+                - Method=GET
+              filters:
+                - SetPath=/rh/empleado/        # SetPath = reemplaza TODA la ruta por una fija
+
+            # 2) POST /api/employee  ->  service-employee-hr  POST /rh/empleado
+            - id: employee-registrar
+              uri: lb://service-employee-hr
+              predicates:
+                - Path=/api/employee
+                - Method=POST
+              filters:
+                - SetPath=/rh/empleado
+
+            # 3) GET /api/employee/{id}  ->  service-employee-hr  GET /rh/empleado/{id}
+            - id: employee-por-id
+              uri: lb://service-employee-hr
+              predicates:
+                - Path=/api/employee/{id}
+                - Method=GET
+              filters:
+                # (?<id>.*) captura el id y $\{id} lo reutiliza en la ruta destino
+                - RewritePath=/api/employee/(?<id>.*), /rh/empleado/$\{id}
+
+            # 4) GET /api/employee_plus/list_orderby/{column}
+            #    ->  service-employee-hr  GET /rh/empleado/ordenarpor/{column}
+            - id: employee-ordenar
+              uri: lb://service-employee-hr
+              predicates:
+                - Path=/api/employee_plus/list_orderby/{column}
+                - Method=GET
+              filters:
+                - RewritePath=/api/employee_plus/list_orderby/(?<column>.*), /rh/empleado/ordenarpor/$\{column}
+
+            # 5) GET /api/employee_plus/filter_word_and_orderby/{letra}/{orderby}
+            #    ->  service-buscar-hr  GET /rh/filtrarempleado/{word}/{orderby}
+            #    OJO: este va a OTRO microservicio (service-buscar-hr)
+            - id: employee-buscar
+              uri: lb://service-buscar-hr
+              predicates:
+                - Path=/api/employee_plus/filter_word_and_orderby/{letra}/{orderby}
+                - Method=GET
+              filters:
+                - RewritePath=/api/employee_plus/filter_word_and_orderby/(?<letra>[^/]+)/(?<orderby>.*), /rh/filtrarempleado/$\{letra}/$\{orderby}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    lease-renewal-interval-in-seconds: 10
+
+info:
+  app:
+    name: EurekaClient Examen api-gateway
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,beans,loggers,info,gateway   # "gateway" permite ver las rutas en /actuator/gateway/routes
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+
+  endpoint:
+    gateway:
+      enabled: true
+
+logging:
+  level:
+    web:
+      DEBUG
+    org:
+      springframework:
+        cloud:
+          gateway: DEBUG

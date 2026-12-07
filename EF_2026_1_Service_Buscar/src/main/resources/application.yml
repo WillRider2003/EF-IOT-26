@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: service-buscar-hr         # Nombre con el que se registra en Eureka (el Gateway lo usa en lb://service-buscar-hr)
+
+server:
+  port: 8044                        # [EXAMEN] Puerto indicado en el enunciado (Seccion B)
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka   # Direccion del Discovery (es el valor por defecto)
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+
+info:
+  app:
+    name: EurekaClient Examen service-buscar-hr
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,beans,loggers,info

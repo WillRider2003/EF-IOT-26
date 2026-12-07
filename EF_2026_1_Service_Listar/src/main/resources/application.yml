@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: service-employee-hr      # [EXAMEN] Nombre con el que se registra en Eureka (lo usan el Gateway y Feign)
+  datasource:
+    url:
+      jdbc:mysql://localhost:3306/hr    # Base de datos HR (Base_de_datos_HR_2026_1.sql)
+    username:
+      root                              # [EXAMEN] CAMBIAR por tu usuario de MySQL
+    password:
+      root                              # [EXAMEN] CAMBIAR por tu contrasena de MySQL
+  jpa:
+    hibernate:
+      naming:
+        physical-strategy:
+          # Respeta los nombres de @Column tal cual (sin convertir a snake_case)
+          org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+
+server:
+  port: 8074                        # [EXAMEN] Puerto indicado en el enunciado (Seccion A)
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka   # Direccion del Discovery (es el valor por defecto)
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+
+info:
+  app:
+    name: EurekaClient Examen service-listar-hr
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,beans,loggers,info

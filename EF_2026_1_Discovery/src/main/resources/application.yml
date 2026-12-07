@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: discovery
+
+server:
+  port: 8761          # Puerto por defecto de Eureka (los clientes lo buscan aqui: http://localhost:8761/eureka)
+
+eureka:
+  client:
+    # El servidor NO debe registrarse a si mismo ni descargar el registro de nadie
+    register-with-eureka: false
+    fetch-registry: false
